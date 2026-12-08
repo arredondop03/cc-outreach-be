@@ -15,7 +15,7 @@ Move this file into the backend repo when you create it. It holds every API, dat
 
 ## Phase 2: Database and schema
 
-- [ ] 2.1 Add a `postgres` service (with a named volume) to `docker-compose.yml` for local dev. Install Prisma with a single `DATABASE_URL` and add it to `src/env.ts` and `.env.example`. Confirm it connects.
+- [x] 2.1 Add a `postgres` service (with a named volume) to `docker-compose.yml` for local dev. Install Prisma with a single `DATABASE_URL` and add it to `src/env.ts` and `.env.example`. Confirm it connects.
 - [ ] 2.2 Model `User` (email unique, password hash) and `Session` (hashed token unique, user ID, created, last seen, expires; index on expiry).
 - [x] 2.3 Model `Company`: LinkedIn URL, name, status enum (`new`, `ready_for_sequence`, `active`, `archived`), enrichment fields.
 - [ ] 2.4 Model `Contact`: company, name, role, email, LinkedIn URL, status enum (`new`, `in_sequence`, `engaged`, `done`, `never_contacted`), source.
@@ -88,7 +88,7 @@ The core logic. Keep it in one module with no HTTP in it, so it is easy to test.
 - [ ] 7.1 Claude client wrapper with the model, timeout, and error handling.
 - [ ] 7.2 Prompt inputs: contact role, job post, your experience, step, prior messages to this contact.
 - [ ] 7.3 Experience summary stored as a single settings row, with get and update routes.
-- [ ] 7.4 One prompt template per step type (initial, follow-up, breakup, LinkedIn request, call notes).
+- [ ] 7.4 One prompt template per step type (initial, follow-up, breakup, LinkedIn request).
 - [ ] 7.5 Enforce length limits: validate the output and retry once if outside 20–39 words (email) or over 200 characters (LinkedIn).
 - [ ] 7.6 Job post field on the company or contact.
 - [ ] 7.7 Generate-draft route that returns the draft and saves it on the follow-up as an unsent draft.

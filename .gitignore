@@ -7,3 +7,6 @@ dist/
 *.log
 
 /src/generated/prisma
+
+*.drawio
+devlog.md

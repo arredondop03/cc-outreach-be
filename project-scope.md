@@ -52,7 +52,7 @@ Rules:
 
 ### Companies and contacts
 - Create a company from its LinkedIn URL; enrichment via an Apify actor.
-- Contact data comes from the existing `all_contacts` data (copied once from Supabase into the app's PostgreSQL database, then used as a read-only source) or an Apify actor.
+- Contact data comes from the existing `all_contacts` data (copied once from Supabase into the app's PostgreSQL database, then used as a contact source; the app sets `saved_at` on a row when it is saved as a contact, so it is not offered again) or an Apify actor.
 - Manual create for companies and contacts (full CRUD for both).
 
 ### Message generation
