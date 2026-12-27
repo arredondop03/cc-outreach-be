@@ -9,4 +9,3 @@ dist/
 /src/generated/prisma
 
 *.drawio
-devlog.md

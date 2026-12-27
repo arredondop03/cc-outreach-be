@@ -18,9 +18,9 @@ Move this file into the backend repo when you create it. It holds every API, dat
 - [x] 2.1 Add a `postgres` service (with a named volume) to `docker-compose.yml` for local dev. Install Prisma with a single `DATABASE_URL` and add it to `src/env.ts` and `.env.example`. Confirm it connects.
 - [ ] 2.2 Model `User` (email unique, password hash) and `Session` (hashed token unique, user ID, created, last seen, expires; index on expiry).
 - [x] 2.3 Model `Company`: LinkedIn URL, name, status enum (`new`, `ready_for_sequence`, `active`, `archived`), enrichment fields.
-- [ ] 2.4 Model `Contact`: company, name, role, email, LinkedIn URL, status enum (`new`, `in_sequence`, `engaged`, `done`, `never_contacted`), source.
+- [ ] 2.4 Model `Contact`: company, name, role, email, LinkedIn URL, optional status enum (`new`, `in_sequence`, `engaged`, `done`; empty means never contacted), source.
 - [ ] 2.5 Model `FollowUp`: contact, step number, channel, `due_date`, status enum (`pending`, `completed`, `wont_do`), plus draft `subject` and `body` (SendGrid has no drafts, so the draft lives here).
-- [ ] 2.6 Model `Interaction`: contact, direction (inbound/outbound), channel, body, timestamp, optional link to the follow-up. Add nullable `messageId` (the RFC `Message-ID` of a sent email) for threading, and `sendgridMessageId` if useful for debugging.
+- [ ] 2.6 Model `Interaction`: outbound messages only: contact, channel, body, timestamp, optional link to the follow-up. Add nullable `messageId` (the RFC `Message-ID` of a sent email) for threading, and `sendgridMessageId` if useful for debugging.
 - [x] 2.7 Run the first migration.
 - [ ] 2.8 Raw SQL migration for a partial unique index: one `in_sequence` contact per company.
 - [ ] 2.9 Update the `Dockerfile` build stage to run `prisma generate` (and copy `prisma/` and the generated client into the runtime image).
@@ -47,7 +47,7 @@ Move this file into the backend repo when you create it. It holds every API, dat
 - [x] 4.1 Zod schemas and routes to create, read, update, and delete companies.
 - [ ] 4.2 The same for contacts, scoped by company.
 - [ ] 4.3 Company status rules (`ready_for_sequence` when a contact is `new`, `active` when one is `in_sequence`), as a single function used by every route that changes contacts.
-- [ ] 4.4 Archive a company inside one transaction: contacts to `done` or `never_contacted`, pending follow-ups to `completed` or `wont_do`.
+- [ ] 4.4 Archive a company inside one transaction: contacted ones to `done`, never-contacted ones to an empty status, pending follow-ups to `completed` or `wont_do`.
 - [ ] 4.5 Tests for the status rules and the archive cascade.
 - [ ] 4.6 List endpoint for companies with status filter and search.
 
@@ -70,7 +70,7 @@ Move this file into the backend repo when you create it. It holds every API, dat
 The core logic. Keep it in one module with no HTTP in it, so it is easy to test.
 
 - [ ] 6.1 Business-day helper (add N business days), skipping weekends and holidays. Holidays: 2026-11-26, 2026-11-27, 2026-12-24, 2026-12-25, 2026-12-31, 2027-01-01, 2027-01-18, kept in an easy-to-extend config list. Pick a date library or hand-roll it.
-- [ ] 6.2 Define the five-step sequence as data: step number, channel, and offset from the previous step (3 business days).
+- [ ] 6.2 Define the five-step sequence as data: step number, channel, and offset from the previous step (3 business days). The channel is the default and can be switched (6.12).
 - [ ] 6.3 Start a sequence: allowed only if the company has no `in_sequence` contact. Set the contact to `in_sequence`, and create the first follow-up for today (or a chosen date).
 - [ ] 6.4 Complete a follow-up: mark it `completed`, log the interaction, and create the next step three business days out.
 - [ ] 6.5 Finish the sequence: after the breakup email and a 3-business-day waiting period, set the contact to `done` and update the company status.
@@ -78,8 +78,9 @@ The core logic. Keep it in one module with no HTTP in it, so it is easy to test.
 - [ ] 6.7 Mark a follow-up `wont_do`. Overdue follow-ups stay `pending`.
 - [ ] 6.8 "Asked not to be contacted": contact to `done`, pending follow-ups cleared.
 - [ ] 6.9 Wrap every operation above in a transaction.
-- [ ] 6.10 Unit tests: happy path, one contact per company, engaged mid-sequence, weekend and holiday spacing, breakup waiting period.
+- [ ] 6.10 Unit tests: happy path, one contact per company, engaged mid-sequence, weekend and holiday spacing, breakup waiting period, switch to LinkedIn.
 - [ ] 6.11 API routes for starting a sequence, completing and skipping a step, and marking engaged.
+- [ ] 6.12 Switch to LinkedIn when a connection request is accepted: change the pending follow-up's channel to LinkedIn. 6.4 keeps LinkedIn for the next step if the step just completed was step 3 or later on LinkedIn. Add its route.
 
 **Done when:** tests cover the scope's rules, and a sequence can be driven end to end through the API.
 
@@ -127,8 +128,7 @@ The core logic. Keep it in one module with no HTTP in it, so it is easy to test.
 ## Phase 11: Activity logging
 
 - [ ] 11.1 List interactions for a contact or company, newest first.
-- [ ] 11.2 Manual inbound and outbound logging as two separate routes.
-- [ ] 11.3 Logging an inbound reply offers (or triggers) the move to `engaged`.
+- [ ] 11.2 Manual logging of outbound messages. Replies are not logged; mark the contact `engaged` instead (6.11).
 
 ## Phase 12: Deploy to Railway
 
