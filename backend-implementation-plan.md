@@ -16,15 +16,15 @@ Move this file into the backend repo when you create it. It holds every API, dat
 ## Phase 2: Database and schema
 
 - [x] 2.1 Add a `postgres` service (with a named volume) to `docker-compose.yml` for local dev. Install Prisma with a single `DATABASE_URL` and add it to `src/env.ts` and `.env.example`. Confirm it connects.
-- [ ] 2.2 Model `User` (email unique, password hash) and `Session` (hashed token unique, user ID, created, last seen, expires; index on expiry).
+- [x] 2.2 Model `User` (email unique, password hash) and `Session` (hashed token unique, user ID, created, last seen, expires; index on expiry).
 - [x] 2.3 Model `Company`: LinkedIn URL, name, status enum (`new`, `ready_for_sequence`, `active`, `archived`), enrichment fields.
 - [x] 2.4 Model `Contact`: company, name, role, email, LinkedIn URL, optional status enum (`new`, `in_sequence`, `engaged`, `done`; empty means never contacted), source.
 - [x] 2.5 Model `FollowUp`: contact, step number, channel, `due_date`, status enum (`pending`, `completed`, `wont_do`), plus draft `subject` and `body` (SendGrid has no drafts, so the draft lives here).
 - [x] 2.6 Model `Interaction`: outbound messages only: contact, channel, body, timestamp, optional link to the follow-up. Add nullable `messageId` (the RFC `Message-ID` of a sent email) for threading, and `sendgridMessageId` if useful for debugging.
 - [x] 2.7 Run the first migration.
 - [x] 2.8 Raw SQL migration for a partial unique index: one `in_sequence` contact per company.
-- [ ] 2.9 Update the `Dockerfile` build stage to run `prisma generate` (and copy `prisma/` and the generated client into the runtime image).
-- [ ] 2.10 Seed script: create the single admin user from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (argon2 hash, idempotent), plus a few sample companies, contacts, and follow-ups in development only.
+- [x] 2.9 Update the `Dockerfile` build stage to run `prisma generate` (and copy `prisma/` and the generated client into the runtime image).
+- [x] 2.10 Seed script: create the single admin user from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (argon2 hash, idempotent), plus a few sample companies, contacts, and follow-ups in development only.
 - [ ] 2.11 One-off copy of `all_contacts` from Supabase into the new Postgres (`pg_dump` / `pg_restore` of that table, documented in the README). Then read access via `$queryRaw` or an `@@ignore`d model.
 
 **Done when:** migrations apply cleanly to a fresh local database, and the seed script runs.
