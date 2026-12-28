@@ -25,7 +25,7 @@ Move this file into the backend repo when you create it. It holds every API, dat
 - [x] 2.8 Raw SQL migration for a partial unique index: one `in_sequence` contact per company.
 - [x] 2.9 Update the `Dockerfile` build stage to run `prisma generate` (and copy `prisma/` and the generated client into the runtime image).
 - [x] 2.10 Seed script: create the single admin user from `ADMIN_EMAIL` / `ADMIN_PASSWORD` (argon2 hash, idempotent), plus a few sample companies, contacts, and follow-ups in development only.
-- [ ] 2.11 One-off copy of `all_contacts` from Supabase into the new Postgres (`pg_dump` / `pg_restore` of that table, documented in the README). Then read access via `$queryRaw` or an `@@ignore`d model.
+- [x] 2.11 One-off copy of `all_contacts` from Supabase into the new Postgres (`pg_dump` / `pg_restore` of that table, documented in the README). Then read access via `$queryRaw` or an `@@ignore`d model.
 
 **Done when:** migrations apply cleanly to a fresh local database, and the seed script runs.
 
