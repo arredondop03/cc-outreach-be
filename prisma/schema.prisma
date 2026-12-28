@@ -92,7 +92,81 @@ model Company {
   jobPostUrl  String?            @map("job_post_url")
   role        CompanyHiringRole
   status      CompanyStatus
-  linkedinUrl String             @map("linkedin_url")
+  linkedinUrl String             @unique @map("linkedin_url")
+  contacts    Contact[]
 
   @@map("companies")
+}
+
+enum ContactStatus {
+  new
+  in_sequence
+  engaged
+  done
+}
+
+enum FollowUpStatus {
+  pending
+  completed
+  wont_do
+}
+
+enum Channel {
+  email
+  linkedin
+}
+
+// Also has a partial unique index (one in_sequence contact per company), added in the migration SQL.
+model Contact {
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  companyId       String         @map("company_id") @db.Uuid
+  company         Company        @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  createdAt       DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  name            String
+  role            String?
+  email           String?        @unique
+  linkedinUrl     String?        @unique @map("linkedin_url")
+  status          ContactStatus?
+  doNotContact    Boolean        @default(false) @map("do_not_contact")
+  location        String?
+  profileImageUrl String?        @map("profile_image_url")
+  followUps       FollowUp[]
+  interactions    Interaction[]
+
+  @@index([companyId])
+  @@map("contacts")
+}
+
+// Also has CHECK (step_number BETWEEN 1 AND 5), added in the migration SQL.
+model FollowUp {
+  id           String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  contactId    String         @map("contact_id") @db.Uuid
+  contact      Contact        @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  createdAt    DateTime       @default(now()) @map("created_at") @db.Timestamptz
+  stepNumber   Int            @map("step_number") @db.SmallInt
+  channel      Channel
+  dueDate      DateTime       @map("due_date") @db.Date
+  status       FollowUpStatus @default(pending)
+  draftSubject String?        @map("draft_subject")
+  draftBody    String?        @map("draft_body")
+  interaction  Interaction?
+
+  @@index([contactId])
+  @@index([status, dueDate])
+  @@map("follow_ups")
+}
+
+model Interaction {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  contactId  String    @map("contact_id") @db.Uuid
+  contact    Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  followUpId String?   @unique @map("follow_up_id") @db.Uuid
+  followUp   FollowUp? @relation(fields: [followUpId], references: [id], onDelete: SetNull)
+  channel    Channel
+  body       String
+  sentAt     DateTime  @default(now()) @map("sent_at") @db.Timestamptz
+  messageId  String?   @map("message_id")
+
+  @@index([contactId, sentAt])
+  @@map("interactions")
 }
