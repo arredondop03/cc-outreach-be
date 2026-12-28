@@ -59,7 +59,7 @@ React SPA (Vite)  --->  Express API  --->  PostgreSQL (via Prisma)
   - A partial unique index, added in a raw SQL migration, to allow only one `in_sequence` contact per company (Prisma can't express partial indexes in the schema).
   - Archive cascades run inside a `prisma.$transaction`.
 - **No Row Level Security.** Only the Express server connects to the database, with its own credentials, and the database is not exposed to browsers.
-- **Existing `all_contacts` table:** treated as a read-only source. It currently lives in Supabase, so copy it into the new Postgres once (dump and restore, or a one-off script) and pull from it via Prisma (`@@ignore`d model or `$queryRaw`) rather than migrating it.
+- **Existing `all_contacts` table:** a source of contacts. The app only writes `saved_at`, to mark rows already saved as contacts. It currently lives in Supabase, so copy it into the new Postgres once (dump and restore, or a one-off script) and pull from it via Prisma (`@@ignore`d model or `$queryRaw`) rather than migrating it.
 
 ## Auth flow
 

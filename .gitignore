@@ -7,3 +7,8 @@ dist/
 *.log
 
 /src/generated/prisma
+
+*.drawio
+
+# Database dumps (personal data)
+*.dump
