@@ -24,3 +24,11 @@ Compare the count with the one in Supabase. The dump holds personal data, so del
 A single-table dump does not include custom types, extensions or referenced tables. If `pg_restore` reports one missing, create it in the target first; the failed restore leaves nothing behind.
 
 Read it with `listUnsavedContacts` in `src/lib/allContacts.ts`.
+
+## Tests
+
+`npm test` needs no database; tests that do are skipped. To run them too, create `.env.test` (git-ignored) once, pointing to a migrated database that is safe to write to (not production):
+
+```sh
+TEST_DATABASE_URL=postgresql://user:password@localhost:5432/dbname
+```

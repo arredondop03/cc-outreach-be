@@ -6,10 +6,10 @@ import { env } from './env.js';
 import { auth } from './lib/auth.js';
 import { errorHandler, notFound } from './middleware/errorHandler.js';
 import { requestLogger } from './middleware/requestLogger.js';
-import { requireAuth } from './middleware/requireAuth.js';
 import { generateOpenApiDocument } from './openapi.js';
 import './routes/auth.js';
 import { companiesRouter } from './routes/companies.js';
+import { contactsRouter } from './routes/contacts.js';
 import { healthRouter } from './routes/health.js';
 
 export function createApp() {
@@ -24,6 +24,7 @@ export function createApp() {
 
   app.use(healthRouter);
   app.use(companiesRouter);
+  app.use(contactsRouter);
 
   // Generated once, after all routes have registered their paths.
   const openApiDocument = generateOpenApiDocument();

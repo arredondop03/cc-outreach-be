@@ -21,20 +21,19 @@ const Company = z
   })
   .openapi('Company');
 
-const CreateCompany = z
-  .object({
-    name: z.string().trim().min(1),
-    domain: z.string().trim().min(1),
-    summary: z.string().nullish(),
-    logoUrl: z.url().nullish(),
-    jobPostUrl: z.url().nullish(),
-    role: z.enum(CompanyHiringRole),
-    status: z.enum(CompanyStatus).default('new'),
-    linkedinUrl: z.url(),
-  })
-  .openapi('CreateCompany');
+const CompanyFields = z.object({
+  name: z.string().trim().min(1),
+  domain: z.string().trim().min(1),
+  summary: z.string().nullish(),
+  logoUrl: z.url().nullish(),
+  jobPostUrl: z.url().nullish(),
+  role: z.enum(CompanyHiringRole),
+  status: z.enum(CompanyStatus),
+  linkedinUrl: z.url(),
+});
 
-const UpdateCompany = CreateCompany.partial().openapi('UpdateCompany');
+const CreateCompany = CompanyFields.openapi('CreateCompany');
+export const UpdateCompany = CompanyFields.partial().openapi('UpdateCompany');
 const IdParams = z.object({ id: z.uuid() });
 
 const json = (schema: z.ZodType) => ({ 'application/json': { schema } });

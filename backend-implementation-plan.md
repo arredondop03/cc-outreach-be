@@ -36,7 +36,7 @@ Move this file into the backend repo when you create it. It holds every API, dat
 - [x] 3.3 Generate auth models and run the migration (`npx auth@latest generate --config src/lib/auth.ts`, `npx prisma migrate dev`).
 - [x] 3.4 `npm run seed:admin` creates the single admin user (`scripts/seed-admin.ts`).
 - [x] 3.5 CORS limited to `FRONTEND_ORIGIN` with `credentials: true`; Better Auth checks `trustedOrigins` for CSRF.
-- [x] 3.6 `requireAuth` middleware (`src/middleware/requireAuth.ts`). Mount it on everything except `/health`, `/api/auth/*`, and the Apify webhook. (`/openapi.json` is also behind it.)
+- [x] 3.6 `requireAuth` middleware (`src/middleware/requireAuth.ts`). Mount it on everything except `/health`, `/api/auth/*`, and the Apify webhook. (`/openapi.json` is public.)
 - [x] 3.7 Auth endpoints documented in `src/openapi.ts` via `src/routes/auth.ts`.
 - [ ] 3.8 Verify: wrong password, sign-up disabled, sign-out invalidates the session, no cookie gets 401 from `requireAuth`. (Login is limited to 5 attempts per minute via `rateLimit` in `src/lib/auth.ts`; also confirm the 6th attempt returns 429.)
 
@@ -45,9 +45,9 @@ Move this file into the backend repo when you create it. It holds every API, dat
 ## Phase 4: Companies and contacts CRUD
 
 - [x] 4.1 Zod schemas and routes to create, read, update, and delete companies.
-- [ ] 4.2 The same for contacts, scoped by company.
+- [x] 4.2 The same for contacts, scoped by company.
 - [ ] 4.3 Company status rules (`ready_for_sequence` when a contact is `new`, `active` when one is `in_sequence`), as a single function used by every route that changes contacts.
-- [ ] 4.4 Archive a company inside one transaction: contacted ones to `done`, never-contacted ones to an empty status, pending follow-ups to `completed` or `wont_do`.
+- [ ] 4.4 Archive a company inside one transaction: contacted ones to `done`, never-contacted ones to an empty status, pending follow-ups to  `wont_do`.
 - [ ] 4.5 Tests for the status rules and the archive cascade.
 - [ ] 4.6 List endpoint for companies with status filter and search.
 
